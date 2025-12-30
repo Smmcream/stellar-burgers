@@ -26,7 +26,10 @@ export const LoginUI: FC<LoginUIProps> = ({
       >
         <>
           <div className='pb-6'>
+            // @ts-ignore
             <Input
+              onPointerEnterCapture={() => {}}
+              onPointerLeaveCapture={() => {}}
               type='email'
               placeholder='E-mail'
               onChange={(e) => setEmail(e.target.value)}

@@ -20,7 +20,10 @@ export const ForgotPasswordUI: FC<PageUIProps> = ({
         onSubmit={handleSubmit}
       >
         <div className='pb-6'>
+          // @ts-ignore
           <Input
+            onPointerEnterCapture={() => {}}
+            onPointerLeaveCapture={() => {}}
             type='email'
             placeholder='Укажите e-mail'
             onChange={(e) => setEmail(e.target.value)}
