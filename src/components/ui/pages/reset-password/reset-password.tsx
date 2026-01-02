@@ -32,10 +32,7 @@ export const ResetPasswordUI: FC<ResetPasswordUIProps> = ({
           />
         </div>
         <div className='pb-6'>
-          // @ts-ignore
           <Input
-            onPointerEnterCapture={() => {}}
-            onPointerLeaveCapture={() => {}}
             type='text'
             placeholder='Введите код из письма'
             onChange={(e) => setToken(e.target.value)}
@@ -44,6 +41,9 @@ export const ResetPasswordUI: FC<ResetPasswordUIProps> = ({
             error={false}
             errorText=''
             size='default'
+            // Исправление для TypeScript и React
+            onPointerEnterCapture={undefined}
+            onPointerLeaveCapture={undefined}
           />
         </div>
         <div className={`pb-6 ${styles.button}`}>

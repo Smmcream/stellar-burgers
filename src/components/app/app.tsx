@@ -20,6 +20,7 @@ import {
 } from '../../pages';
 import { useAppDispatch } from '../../services/store';
 import { fetchIngredients } from '../../features/ingredients/ingredientsSlice';
+import { checkUserAuth } from '../../features/user/userSlice';
 import styles from './app.module.css';
 
 function App() {
@@ -27,9 +28,11 @@ function App() {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const background = location.state && location.state.background;
+  const orderNumber = location.state?.orderNumber;
 
   useEffect(() => {
     dispatch(fetchIngredients());
+    dispatch(checkUserAuth());
   }, [dispatch]);
 
   const handleClose = () => {
@@ -45,15 +48,41 @@ function App() {
         <Route path='/' element={<ConstructorPage />} />
         <Route path='/feed' element={<Feed />} />
         
-        {/* Динамические роутыы*/}
-        <Route path='/feed/:id' element={<div>Order Details Feed</div>} />
-        <Route path='/profile/orders/:id' element={<div>Order Details Profile</div>} />
-        {/* Конец динамических роутов */}
+        {/* прямые ссылки*/}
+        <Route 
+          path='/ingredients/:id' 
+          element={
+            <div style={{ padding: '20px', maxWidth: '640px', margin: '0 auto' }}>
+              <IngredientDetails />
+            </div>
+          } 
+        />
+        <Route 
+          path='/feed/:number' 
+          element={
+            <div style={{ padding: '20px', maxWidth: '640px', margin: '0 auto' }}>
+              <OrderInfo />
+            </div>
+          } 
+        />
+        <Route 
+          path='/profile/orders/:number' 
+          element={
+            <ProtectedRoute>
+              <div style={{ padding: '20px', maxWidth: '640px', margin: '0 auto' }}>
+                <OrderInfo />
+              </div>
+            </ProtectedRoute>
+          } 
+        />
         
+        {/* авторизация */}
         <Route path='/login' element={<Login />} />
         <Route path='/register' element={<Register />} />
         <Route path='/forgot-password' element={<ForgotPassword />} />
         <Route path='/reset-password' element={<ResetPassword />} />
+        
+        {/* профайл */}
         <Route
           path='/profile'
           element={
@@ -70,10 +99,11 @@ function App() {
             </ProtectedRoute>
           }
         />
+        
         <Route path='*' element={<NotFound404 />} />
       </Routes>
 
-      {/* Роуты для модалок (только когда есть background) */}
+      {/* Ммодалки */}
       {background && (
         <Routes>
           <Route
@@ -96,10 +126,7 @@ function App() {
             path='/profile/orders/:number'
             element={
               <ProtectedRoute>
-                <Modal
-                  title={`#\${orderNumber && orderNumber.padStart(6, "0")}`}
-                  onClose={handleClose}
-                >
+                <Modal title='Детали заказа' onClose={handleClose}>
                   <OrderInfo />
                 </Modal>
               </ProtectedRoute>
