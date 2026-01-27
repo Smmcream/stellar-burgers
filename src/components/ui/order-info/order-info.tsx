@@ -11,7 +11,12 @@ import { OrderStatus } from '@components';
 
 export const OrderInfoUI: FC<OrderInfoUIProps> = memo(({ orderInfo }) => (
   <div className={styles.wrap}>
-    <h3 className={`text text_type_main-medium  pb-3 pt-10 ${styles.header}`}>
+    {/* ДОБАВЬ НОМЕР ЗАКАЗА - ЭТО ГЛАВНОЕ! */}
+    <div className={`text text_type_digits-medium pb-10 ${styles.orderNumber}`}>
+      #{String(orderInfo.number).padStart(6, '0')}
+    </div>
+
+    <h3 className={`text text_type_main-medium  pb-3 ${styles.header}`}>
       {orderInfo.name}
     </h3>
     <OrderStatus status={orderInfo.status} />

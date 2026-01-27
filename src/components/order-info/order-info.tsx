@@ -2,20 +2,26 @@ import { FC, useMemo } from 'react';
 import { Preloader } from '../ui/preloader';
 import { OrderInfoUI } from '../ui/order-info';
 import { TIngredient } from '@utils-types';
+import { selectedFeed } from '../../features/feed/selectors';
+import { selectIngredients } from '../../features/ingredients/selectors';
+import { useParams } from 'react-router-dom';
+import { useEffect } from 'react';
+import { fetchFeedThunk } from '../../features/feed/feedSlice';
+import { useAppDispatch, useAppSelector } from '../../services/store';
 
 export const OrderInfo: FC = () => {
-  /** TODO: взять переменные orderData и ingredients из стора */
-  const orderData = {
-    createdAt: '',
-    ingredients: [],
-    _id: '',
-    status: '',
-    name: '',
-    updatedAt: 'string',
-    number: 0
-  };
+  const dispatch = useAppDispatch();
+  const { number } = useParams<{ number: string }>();
 
-  const ingredients: TIngredient[] = [];
+  const orderData = useAppSelector(selectedFeed);
+  useEffect(() => {
+    if (number) {
+      dispatch(fetchFeedThunk(parseInt(number)));
+    }
+  }, [dispatch, number]);
+
+  const ingredients: TIngredient[] =
+    useAppSelector(selectIngredients).ingredients;
 
   /* Готовим данные для отображения */
   const orderInfo = useMemo(() => {
@@ -30,7 +36,9 @@ export const OrderInfo: FC = () => {
     const ingredientsInfo = orderData.ingredients.reduce(
       (acc: TIngredientsWithCount, item) => {
         if (!acc[item]) {
-          const ingredient = ingredients.find((ing) => ing._id === item);
+          const ingredient = ingredients.find(
+            (ing: TIngredient) => ing._id === item
+          );
           if (ingredient) {
             acc[item] = {
               ...ingredient,
@@ -47,7 +55,8 @@ export const OrderInfo: FC = () => {
     );
 
     const total = Object.values(ingredientsInfo).reduce(
-      (acc, item) => acc + item.price * item.count,
+      (acc: number, item: TIngredient & { count: number }) =>
+        acc + item.price * item.count,
       0
     );
 

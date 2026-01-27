@@ -1,4 +1,4 @@
-import { FC, useState } from 'react';
+import { FC } from 'react';
 import {
   Input,
   Button,
@@ -27,6 +27,9 @@ export const LoginUI: FC<LoginUIProps> = ({
         <>
           <div className='pb-6'>
             <Input
+              // @ts-ignore
+              onPointerEnterCapture={() => {}}
+              onPointerLeaveCapture={() => {}}
               type='email'
               placeholder='E-mail'
               onChange={(e) => setEmail(e.target.value)}
