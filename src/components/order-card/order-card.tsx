@@ -58,14 +58,14 @@ export const OrderCard: FC<OrderCardProps> = memo(({ order }) => {
   // Если это лента заказов (/feed) → /feed/:number
   // Если это история заказов профиля → /profile/orders/:number
   const isProfilePage = location.pathname.includes('/profile/orders');
-  const orderPath = isProfilePage 
-    ? `/profile/orders/${order.number}` 
+  const orderPath = isProfilePage
+    ? `/profile/orders/${order.number}`
     : `/feed/${order.number}`;
 
   return (
-    <Link 
+    <Link
       to={orderPath}
-      state={{ 
+      state={{
         background: location,
         orderNumber: order.number
       }}

@@ -7,7 +7,10 @@ import {
   selectSelectedIngredient,
   selectIngredients
 } from '../../features/ingredients/selectors';
-import { getIngredientByID, fetchIngredients } from '../../features/ingredients/ingredientsSlice';
+import {
+  getIngredientByID,
+  fetchIngredients
+} from '../../features/ingredients/ingredientsSlice';
 
 export const IngredientDetails: FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -17,7 +20,7 @@ export const IngredientDetails: FC = () => {
 
   useEffect(() => {
     if (!id) return;
-    
+
     // Если открыли прямую ссылку - сначала загружаем ВСЕ ингредиенты
     if (ingredients.length === 0 && !isLoading) {
       console.log('Loading all ingredients first...');
@@ -27,7 +30,7 @@ export const IngredientDetails: FC = () => {
           console.log('Ingredients loaded, now finding:', id);
           dispatch(getIngredientByID(id));
         })
-        .catch(err => {
+        .catch((err) => {
           console.error('Failed to load ingredients:', err);
         });
     } else if (ingredients.length > 0) {
@@ -44,8 +47,8 @@ export const IngredientDetails: FC = () => {
   if (!ingredientData && !isLoading) {
     return (
       <div style={{ textAlign: 'center', padding: '40px' }}>
-        <p className="text text_type_main-medium">Ингредиент не найден</p>
-        <p className="text text_type_main-default text_color_inactive pt-4">
+        <p className='text text_type_main-medium'>Ингредиент не найден</p>
+        <p className='text text_type_main-default text_color_inactive pt-4'>
           ID: {id}
         </p>
       </div>

@@ -1,0 +1,118 @@
+import reducer, {
+  initialState,
+  addIngredient,
+  removeIngredient,
+  setBun,
+  clearConstructor
+} from '../burgerSlice';
+
+// Mock ингредиенты
+const mockBun = {
+  _id: '1',
+  name: 'Test Bun',
+  type: 'bun',
+  proteins: 10,
+  fat: 5,
+  carbohydrates: 20,
+  calories: 100,
+  price: 200,
+  image: 'image.jpg',
+  image_mobile: 'image-mobile.jpg',
+  image_large: 'image-large.jpg',
+  __v: 0
+};
+
+const mockIngredient = {
+  _id: '2',
+  name: 'Test Ingredient',
+  type: 'main',
+  proteins: 15,
+  fat: 10,
+  carbohydrates: 5,
+  calories: 150,
+  price: 150,
+  image: 'image2.jpg',
+  image_mobile: 'image2-mobile.jpg',
+  image_large: 'image2-large.jpg',
+  __v: 0
+};
+
+describe('burgerSlice reducer', () => {
+  it('should return initial state', () => {
+    expect(reducer(undefined, { type: '' })).toEqual(initialState);
+  });
+
+  describe('constructor actions', () => {
+    it('should add ingredient to selectedIngredients', () => {
+      const state = reducer(initialState, addIngredient(mockIngredient));
+      expect(state.selectedIngredients).toHaveLength(1);
+      expect(state.selectedIngredients[0]).toEqual(mockIngredient);
+    });
+
+    it('should remove ingredient from selectedIngredients', () => {
+      // Сначала добавляем два ингредиента
+      let state = reducer(initialState, addIngredient(mockIngredient));
+      const secondIngredient = { ...mockIngredient, _id: '3' };
+      state = reducer(state, addIngredient(secondIngredient));
+      
+      expect(state.selectedIngredients).toHaveLength(2);
+      
+      // Удаляем первый
+      state = reducer(state, removeIngredient(0));
+      expect(state.selectedIngredients).toHaveLength(1);
+      expect(state.selectedIngredients[0]._id).toBe('3');
+    });
+
+    it('should set bun', () => {
+      const state = reducer(initialState, setBun(mockBun));
+      expect(state.selectedBun).toEqual(mockBun);
+    });
+
+    it('should clear constructor', () => {
+      // Добавляем ингредиенты
+      let state = reducer(initialState, addIngredient(mockIngredient));
+      state = reducer(state, setBun(mockBun));
+      
+      // Проверяем что добавлено
+      expect(state.selectedIngredients).toHaveLength(1);
+      expect(state.selectedBun).not.toBeNull();
+      
+      // Очищаем
+      state = reducer(state, clearConstructor());
+      expect(state.selectedIngredients).toHaveLength(0);
+      expect(state.selectedBun).toBeNull();
+    });
+  });
+
+  describe('async actions', () => {
+    // Тесты для асинхронных экшенов
+    it('should handle fetchIngredients.pending', () => {
+      const action = { type: 'burger/fetchIngredients/pending' };
+      const state = reducer(initialState, action);
+      expect(state.isLoading).toBe(true);
+      expect(state.error).toBeNull();
+    });
+
+    it('should handle fetchIngredients.fulfilled', () => {
+      const ingredients = [mockBun, mockIngredient];
+      const action = { 
+        type: 'burger/fetchIngredients/fulfilled', 
+        payload: ingredients 
+      };
+      const state = reducer(initialState, action);
+      expect(state.isLoading).toBe(false);
+      expect(state.ingredients).toEqual(ingredients);
+    });
+
+    it('should handle fetchIngredients.rejected', () => {
+      const error = 'Error loading ingredients';
+      const action = { 
+        type: 'burger/fetchIngredients/rejected', 
+        payload: error 
+      };
+      const state = reducer(initialState, action);
+      expect(state.isLoading).toBe(false);
+      expect(state.error).toBe(error);
+    });
+  });
+});

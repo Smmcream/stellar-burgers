@@ -42,46 +42,52 @@ function App() {
   return (
     <div className={styles.app}>
       <AppHeader />
-      
+
       {/* Основные роуты */}
       <Routes location={background || location}>
         <Route path='/' element={<ConstructorPage />} />
         <Route path='/feed' element={<Feed />} />
-        
+
         {/* прямые ссылки*/}
-        <Route 
-          path='/ingredients/:id' 
+        <Route
+          path='/ingredients/:id'
           element={
-            <div style={{ padding: '20px', maxWidth: '640px', margin: '0 auto' }}>
+            <div
+              style={{ padding: '20px', maxWidth: '640px', margin: '0 auto' }}
+            >
               <IngredientDetails />
             </div>
-          } 
+          }
         />
-        <Route 
-          path='/feed/:number' 
+        <Route
+          path='/feed/:number'
           element={
-            <div style={{ padding: '20px', maxWidth: '640px', margin: '0 auto' }}>
+            <div
+              style={{ padding: '20px', maxWidth: '640px', margin: '0 auto' }}
+            >
               <OrderInfo />
             </div>
-          } 
+          }
         />
-        <Route 
-          path='/profile/orders/:number' 
+        <Route
+          path='/profile/orders/:number'
           element={
             <ProtectedRoute>
-              <div style={{ padding: '20px', maxWidth: '640px', margin: '0 auto' }}>
+              <div
+                style={{ padding: '20px', maxWidth: '640px', margin: '0 auto' }}
+              >
                 <OrderInfo />
               </div>
             </ProtectedRoute>
-          } 
+          }
         />
-        
+
         {/* авторизация */}
         <Route path='/login' element={<Login />} />
         <Route path='/register' element={<Register />} />
         <Route path='/forgot-password' element={<ForgotPassword />} />
         <Route path='/reset-password' element={<ResetPassword />} />
-        
+
         {/* профайл */}
         <Route
           path='/profile'
@@ -99,7 +105,7 @@ function App() {
             </ProtectedRoute>
           }
         />
-        
+
         <Route path='*' element={<NotFound404 />} />
       </Routes>
 
