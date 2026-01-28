@@ -1,13 +1,10 @@
+// src/services/slices/__tests__/burgerConstructorAsync.test.ts
 import reducer, {
   createOrderThunk
 } from '../../../features/burger-constructor/burgerConstructorSlice';
 
-// Определяем initialState вручную (не импортируем)
 const initialState = {
-  constructorItems: {
-    bun: null,
-    ingredients: []
-  },
+  constructorItems: { bun: null, ingredients: [] },
   orderRequest: false,
   orderModalData: null,
   error: null
