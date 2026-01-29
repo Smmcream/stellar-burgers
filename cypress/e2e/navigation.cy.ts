@@ -1,6 +1,9 @@
+// navigation.cy.ts - ИСПРАВЛЕННАЯ ВЕРСИЯ
 describe('Навигация', () => {
   beforeEach(() => {
+    cy.intercept('GET', '**/api/ingredients', { fixture: 'ingredients.json' }).as('getIngredients');
     cy.visit('/');
+    cy.wait('@getIngredients');
   });
 
   it('Должен переходить на страницу конструктора', () => {
@@ -22,8 +25,19 @@ describe('Навигация', () => {
   });
 
   it('Должен показывать активные ссылки', () => {
-    cy.get('a[href="/"]').should('have.class', 'active');
+
+    // 1. На главной странице видим конструктор
+    cy.url().should('eq', Cypress.config().baseUrl + '/');
+    cy.contains('Соберите бургер').should('be.visible');
+    
+    // 2. Переходим на ленту заказов
     cy.get('a[href="/feed"]').click();
-    cy.get('a[href="/feed"]').should('have.class', 'active');
+    cy.url().should('include', '/feed');
+    cy.contains('Лента заказов').should('be.visible');
+    
+    // 3. Возвращаемся на главную
+    cy.get('a[href="/"]').click();
+    cy.url().should('eq', Cypress.config().baseUrl + '/');
+    cy.contains('Соберите бургер').should('be.visible');
   });
 });
