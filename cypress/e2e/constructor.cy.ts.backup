@@ -1,0 +1,113 @@
+describe('Burger Constructor', () => {
+  beforeEach(() => {
+    // Очищаем всё перед тестами
+    cy.clearCookies();
+    cy.clearLocalStorage();
+    
+    // Мокаем все API запросы
+    cy.intercept('GET', '**/api/ingredients', {
+      fixture: 'ingredients.json'
+    }).as('getIngredients');
+    
+    cy.intercept('POST', '**/api/orders', {
+      fixture: 'order.json'
+    }).as('createOrder');
+    
+    cy.intercept('POST', '**/api/auth/login', {
+      fixture: 'login.json'
+    }).as('login');
+    
+    cy.visit('/');
+    cy.wait('@getIngredients');
+    
+    // ДАЕМ БОЛЬШЕ ВРЕМЕНИ НА РЕНДЕРИНГ
+    cy.wait(2000);
+    
+    // ОТЛАДКА: что на странице?
+    cy.get('body').should('exist');
+  });
+
+  describe('Добавление ингредиентов в конструктор', () => {
+    it('Должен добавлять ингредиент из списка в конструктор', () => {
+      // Проверяем что конструктор пуст
+      cy.contains('Выберите начинку').should('be.visible');
+      
+      // ИЩЕМ ПО ТЕКСТУ - ОСНОВНОЙ СПОСОБ
+      cy.contains('Краторная булка', { timeout: 10000 })
+        .should('be.visible')
+        .click({ force: true });
+      
+      // Проверяем что что-то появилось в конструкторе
+      cy.get('body').find('[class*="constructor"]').should('exist');
+    });
+  });
+
+  describe('Модальное окно с описанием ингредиента', () => {
+    it('Должен открывать и закрывать модальное окно', () => {
+      cy.contains('Краторная булка').click({ force: true });
+      
+      // Ждем модалку с таймаутом
+      cy.get('[class*="modal"]', { timeout: 5000 }).should('be.visible');
+      cy.get('body').type('{esc}');
+      cy.get('[class*="modal"]').should('not.exist');
+    });
+
+    it('Должен показывать данные того ингредиента, по которому кликнули', () => {
+      cy.contains('Краторная булка').click({ force: true });
+      cy.get('[class*="modal"]').should('be.visible');
+      cy.get('[class*="modal"]').contains('Краторная булка').should('be.visible');
+      cy.get('[class*="modal"]').contains('1255').should('be.visible');
+    });
+
+    it('Должен закрывать модальное окно по клику на крестик', () => {
+      cy.contains('Краторная булка').click({ force: true });
+      cy.get('[class*="modal"]').should('be.visible');
+      
+      // Закрываем по клику на крестик
+      cy.get('[class*="modal"]').within(() => {
+        cy.get('button').contains('×').click({ force: true });
+      });
+      
+      cy.get('[class*="modal"]').should('not.exist');
+    });
+  });
+
+  describe('Создание заказа', () => {
+    it('Должен создавать заказ и очищать конструктор', () => {
+      // 1. Устанавливаем фейковые токены авторизации
+      cy.setCookie('accessToken', 'test-access-token');
+      cy.window().then((win) => {
+        win.localStorage.setItem('refreshToken', 'test-refresh-token');
+      });
+      
+      // 2. Мокаем запрос пользователя
+      cy.intercept('GET', '**/api/auth/user', {
+        fixture: 'user.json'
+      }).as('getUser');
+      
+      // 3. Добавляем ингредиенты в конструктор
+      cy.contains('Краторная булка').click({ force: true });
+      cy.contains('Биокотлета').click({ force: true });
+      
+      // 4. Оформляем заказ
+      cy.contains('Оформить заказ').click();
+      cy.wait('@createOrder');
+      
+      // 5. Проверяем модальное окно с номером заказа
+      cy.get('[class*="modal"]').should('be.visible');
+      cy.contains('12345').should('be.visible');
+      
+      // 6. Закрываем модальное окно
+      cy.get('body').type('{esc}');
+      
+      // 7. Проверяем что конструктор очистился
+      cy.contains('Выберите начинку').should('be.visible');
+      
+      // 8. Очищаем токены после теста
+      cy.clearCookie('accessToken');
+      cy.window().then((win) => {
+        win.localStorage.removeItem('refreshToken');
+      });
+    });
+  });
+});

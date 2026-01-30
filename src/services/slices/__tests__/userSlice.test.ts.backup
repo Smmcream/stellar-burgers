@@ -1,0 +1,78 @@
+import reducer, {
+  initialState,
+  setAuthChecked
+} from '../userSlice';
+
+describe('userSlice reducer', () => {
+  it('should return initial state', () => {
+    expect(reducer(undefined, { type: '' })).toEqual(initialState);
+  });
+
+  describe('sync actions', () => {
+    it('should handle setAuthChecked', () => {
+      const action = setAuthChecked(true);
+      const state = reducer(initialState, action);
+      expect(state.isAuthChecked).toBe(true);
+    });
+  });
+
+  describe('async actions', () => {
+    it('should handle checkUserAuth.pending', () => {
+      const action = { type: 'user/checkAuth/pending' };
+      const state = reducer(initialState, action);
+      expect(state.loading).toBe(true);
+    });
+
+    it('should handle checkUserAuth.fulfilled', () => {
+      const mockUser = { email: 'test@example.com', name: 'Test User' };
+      const action = { 
+        type: 'user/checkAuth/fulfilled', 
+        payload: mockUser 
+      };
+      const state = reducer(initialState, action);
+      expect(state.loading).toBe(false);
+      expect(state.user).toEqual(mockUser);
+      expect(state.isAuthChecked).toBe(true);
+    });
+
+    it('should handle checkUserAuth.rejected', () => {
+      const action = { type: 'user/checkAuth/rejected' };
+      const state = reducer(initialState, action);
+      expect(state.loading).toBe(false);
+      expect(state.user).toBeNull();
+      expect(state.isAuthChecked).toBe(true);
+    });
+
+    it('should handle loginUser.fulfilled', () => {
+      const mockUser = { email: 'test@example.com', name: 'Test User' };
+      const action = { 
+        type: 'user/login/fulfilled', 
+        payload: mockUser 
+      };
+      const state = reducer(initialState, action);
+      expect(state.user).toEqual(mockUser);
+      expect(state.loading).toBe(false);
+    });
+
+    it('should handle loginUser.rejected', () => {
+      const error = 'Login failed';
+      const action = { 
+        type: 'user/login/rejected', 
+        payload: error 
+      };
+      const state = reducer(initialState, action);
+      expect(state.loading).toBe(false);
+      expect(state.error).toBe(error);
+    });
+
+    it('should handle logoutUser.fulfilled', () => {
+      const stateWithUser = { 
+        ...initialState, 
+        user: { email: 'test@example.com', name: 'Test User' } 
+      };
+      const action = { type: 'user/logout/fulfilled' };
+      const state = reducer(stateWithUser, action);
+      expect(state.user).toBeNull();
+    });
+  });
+});

@@ -1,5 +1,5 @@
 import { FC, memo, useMemo } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, Link } from 'react-router-dom'; // ← ДОБАВИЛ Link
 
 import { OrderCardProps } from './type';
 import { TIngredient } from '@utils-types';
@@ -54,11 +54,27 @@ export const OrderCard: FC<OrderCardProps> = memo(({ order }) => {
 
   if (isLoading) return <Preloader />;
 
+  // ВАЖНО: Определи путь в зависимости от контекста
+  // Если это лента заказов (/feed) → /feed/:number
+  // Если это история заказов профиля → /profile/orders/:number
+  const isProfilePage = location.pathname.includes('/profile/orders');
+  const orderPath = isProfilePage
+    ? `/profile/orders/${order.number}`
+    : `/feed/${order.number}`;
+
   return (
-    <OrderCardUI
-      orderInfo={orderInfo}
-      maxIngredients={maxIngredients}
-      locationState={{ background: location }}
-    />
+    <Link
+      to={orderPath}
+      state={{
+        background: location,
+        orderNumber: order.number
+      }}
+    >
+      <OrderCardUI
+        orderInfo={orderInfo}
+        maxIngredients={maxIngredients}
+        locationState={{ background: location }}
+      />
+    </Link>
   );
 });
